@@ -1,81 +1,6 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Coffee Demo — меню и заказ с собой</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&display=swap" rel="stylesheet">
-<style>
-:root{
-  --bg:#ffffff; --ink:#1f1a19; --muted:#7a6f6c; --line:#e9e2df; --accent:#6b4a2f; --on-accent:#ffffff;
-  color-scheme: light;
-  box-sizing:border-box;
-  padding-top:env(safe-area-inset-top,0px);
-  padding-bottom:env(safe-area-inset-bottom,0px);
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){--bg:#181413; --ink:#f3ecea; --muted:#a89d9a; --line:#322a28; --accent:#d9a066; --on-accent:#1b1110; color-scheme: dark;}
-}
-:root[data-theme="dark"]{--bg:#181413; --ink:#f3ecea; --muted:#a89d9a; --line:#322a28; --accent:#d9a066; --on-accent:#1b1110; color-scheme: dark;}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Onest",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5;-webkit-text-size-adjust:100%}
-main{max-width:34rem;margin:0 auto;padding:2.5rem 1.25rem 9rem}
-h1{font-size:2.6rem;line-height:1.02;letter-spacing:-.03em;margin:0 0 .6rem;font-weight:700;color:var(--accent)}
-.sub{margin:0 0 1.75rem;color:var(--muted);font-size:1.02rem}
-.info{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:1rem 0;margin-bottom:2.25rem;display:grid;gap:.35rem;font-size:.97rem}
-.info b{font-weight:500;color:var(--muted);display:inline-block;min-width:5.2rem}
-h2{font-size:1.15rem;margin:2rem 0 .25rem;font-weight:700;letter-spacing:-.01em}
-.item{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.85rem 0;border-bottom:1px solid var(--line)}
-.name{font-size:1.02rem}
-.price{color:var(--muted);font-size:.92rem;margin-top:.1rem}
-.ctl{display:flex;align-items:center;gap:.6rem;flex:none}
-.ctl button{width:2.5rem;height:2.5rem;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:1.25rem;line-height:1;cursor:pointer}
-.ctl button.add{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-.ctl button:focus-visible,.bar a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.qty{min-width:1.2rem;text-align:center;font-weight:500}
-.bar{position:fixed;left:0;right:0;bottom:0;padding:.75rem 1.25rem calc(.75rem + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)}
-.bar-in{max-width:34rem;margin:0 auto;display:flex;align-items:center;gap:1rem}
-.sum{flex:1;font-size:.93rem;color:var(--muted);line-height:1.3}
-.sum strong{display:block;color:var(--ink);font-size:1.02rem;font-weight:500}
-.bar a{flex:none;background:var(--accent);color:var(--on-accent);text-decoration:none;font-weight:700;padding:.9rem 1.3rem;border-radius:.7rem}
-.when{margin-bottom:.5rem}.when h2{margin-top:0}
-.fields{margin-top:2rem;display:grid;gap:.4rem}.fields label{font-size:.95rem;color:var(--muted);margin-top:.6rem}
-.fields input,.fields textarea{font:inherit;font-size:1rem;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:.6rem;padding:.7rem .8rem;width:100%;resize:vertical}
-.fields input:focus-visible,.fields textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.6rem}
-.chips button{font:inherit;font-size:.95rem;padding:.6rem .95rem;border-radius:2rem;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
-.chips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:500}
-.chips button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-@media (prefers-reduced-motion:no-preference){.ctl button{transition:transform .12s}.ctl button:active{transform:scale(.92)}}
-</style>
-</head>
-<body>
-<main>
-  <h1>Coffee Demo</h1>
-  <p class="sub">Кофе и напитки. Соберите заказ с собой и отправьте его в WhatsApp.</p>
-  <div class="info">
-    <div><b>Адрес</b><span id="addr"></span></div>
-    <div><b>Часы</b><span id="hours"></span></div>
-    <div><b>Заказ</b>с собой, заберёте у нас</div>
-  </div>
-  <div class="when"><h2>Когда заберёте?</h2><div class="chips" id="chips" role="group" aria-label="Время получения"></div></div>
-  <div id="menu"></div>
-  <div class="fields">
-    <label for="nm">Ваше имя</label>
-    <input id="nm" type="text" autocomplete="given-name" maxlength="40">
-    <label for="cm">Комментарий к заказу</label>
-    <textarea id="cm" rows="2" maxlength="200" placeholder="Например, без сахара или овсяное молоко"></textarea>
-  </div>
-</main>
-<div class="bar"><div class="bar-in">
-  <div class="sum"><strong id="cnt">Заказ пуст</strong><span id="hint">Нажмите «+» у позиции</span></div>
-  <a id="send" href="#" rel="noopener">Заказать в WhatsApp</a>
-</div></div>
-<script>
-// CONFIG: меняйте только этот блок
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PUBLIC — Coffee & slow moments</title><style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#171411;color:#f5eee3;font:16px system-ui,sans-serif}button,input,select,textarea{font:inherit}button,a{cursor:pointer}button{color:inherit;background:#302922;border:1px solid #544536;border-radius:12px;padding:12px}button:hover{border-color:#d5ad79}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #e7b97d;outline-offset:3px}a{color:inherit}header{display:flex;justify-content:space-between;align-items:center;padding:22px 5%;max-width:1320px;margin:auto}.brand{font: bold 25px Georgia;letter-spacing:5px}.brand small{display:block;font:10px system-ui;letter-spacing:4px;color:#c4a17a}main{max-width:1240px;margin:auto;padding:0 24px 130px}.hero{min-height:420px;border-radius:24px;overflow:hidden;display:flex;align-items:center;padding:clamp(24px,6vw,80px);background:linear-gradient(90deg,#1a120e 5%,#1a120eaa 55%,#1a120e22),url('https://images.unsplash.com/photo-1442512595331-e89e73853f31?auto=format&fit=crop&w=1600&q=85') center/cover}.eyebrow{color:#d7af7c;letter-spacing:3px;font-size:11px;font-weight:bold}h1{font:clamp(44px,7vw,88px)/.98 Georgia;margin:20px 0;max-width:700px}h1 em{color:#e1b785;font-weight:normal}.hero p{color:#e0d3c4;max-width:430px;line-height:1.7}.cta{display:inline-block;background:#e1b785;color:#21170e;text-decoration:none;border:0;padding:15px 23px;border-radius:10px;font-weight:700}.section{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:48px 0 18px}h2{font:36px Georgia;margin:0}.muted{color:#b9a99a;font-size:13px}.filters{display:flex;gap:8px;overflow:auto;padding:4px 0 16px}.filters button{white-space:nowrap}.active{background:#e1b785;color:#21170e;border-color:#e1b785}input,textarea,select{background:#211c18;border:1px solid #544536;border-radius:10px;color:#f5eee3;padding:12px;min-width:0}#search{width:100%;margin-bottom:20px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}.product{background:#211c18;border:1px solid #382e25;border-radius:18px;overflow:hidden}.photo{height:180px;background:#453329;position:relative}.photo img{width:100%;height:100%;object-fit:cover}.tag{position:absolute;top:12px;left:12px;background:#171411dd;padding:6px 10px;border-radius:20px;font-size:11px}.details{padding:17px}.details h3{margin:0 0 8px;font:24px Georgia}.details p{min-height:36px;margin:0 0 12px;color:#b9a99a;font-size:13px}.buy{display:flex;gap:8px;align-items:center;margin-top:12px}.buy strong{flex:1;color:#e1b785}.buy button{background:#e1b785;color:#21170e;font-weight:bold}.buy select{width:100%}.bottom{position:fixed;bottom:0;left:0;right:0;background:#211c18f5;border-top:1px solid #544536;padding:12px 5% calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center;z-index:3}.bottom strong{display:block;font-size:22px}dialog{background:#211c18;color:#f5eee3;border:1px solid #544536;border-radius:20px;width:min(94%,520px);max-height:90vh;overflow:auto;padding:24px}dialog::backdrop{background:#000a}.line{display:flex;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid #544536}.line span:first-child{flex:1}.fields{display:grid;gap:10px;margin:20px 0}.fields label{font-size:13px;color:#c7b5a3}.fields input,.fields select,.fields textarea{width:100%}.checkout{width:100%;text-align:center}.close{float:right}.note{padding:24px 0;color:#b9a99a;font-size:13px}@media(max-width:600px){main{padding:0 14px 110px}.hero{min-height:360px;background-position:65% center}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.photo{height:125px}.details{padding:12px}.details h3{font-size:19px}.buy{flex-wrap:wrap}.buy button{padding:9px}.section h2{font-size:29px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body><header><div class="brand">PUBLIC<small>COFFEE STUDIO</small></div><button id="topcart">Корзина · 0</button></header><main><section class="hero"><div><div class="eyebrow">COFFEE / TAKE AWAY</div><h1>Кофе.<br><em>Твой момент.</em></h1><p>Выбери любимый напиток, собери заказ и забери его в удобное время.</p><a class="cta" href="#catalog">Открыть меню ↗</a></div></section><div class="section" id="catalog"><div><div class="eyebrow">THE MENU</div><h2>Найди свой вкус</h2></div><span class="muted">Цены в ₸</span></div><div class="filters" id="filters"></div><input id="search" type="search" placeholder="Поиск по меню" aria-label="Поиск по меню"><div class="grid" id="menu"></div><p class="note">Демонстрационное меню · Самовывоз · Заказ подтверждается в WhatsApp. Адрес и часы уточняйте при заказе.</p></main><div class="bottom"><div><span class="muted" id="count">Корзина пуста</span><strong id="total">0 ₸</strong></div><button class="cta" id="cart">Мой заказ ↗</button></div><dialog id="drawer"><button class="close" id="close" aria-label="Закрыть">×</button><h2>Ваш заказ</h2><div id="lines"></div><div class="fields"><label for="when">Время получения</label><select id="when"><option>Как можно скорее</option><option>Через 15 минут</option><option>Через 30 минут</option><option>Через 1 час</option></select><label for="nm">Имя</label><input id="nm" maxlength="40" autocomplete="given-name"><label for="cm">Комментарий</label><textarea id="cm" maxlength="200" rows="2"></textarea></div><button class="cta checkout" id="send">Заказать в WhatsApp</button><p class="muted">Оплата и подтверждение — напрямую с кофейней.</p></dialog><script>
 var CONFIG = {
   phone: "77752601036",
   address: "г. Актобе, ул. Примерная, 1",
@@ -106,66 +31,11 @@ var CONFIG = {
     ]}
   ]
 };
-// Позиция с размерами: {n: "Латте", s: [["300 мл", 1300]]}; без размера: {n: "Бамбл", p: 2000}; цена текстом: {n: "v60", t: "1800–3500"}
-
-var WHEN = ["Как можно скорее", "Через 15 минут", "Через 30 минут", "Через 1 час"], when = 0;
-var qty = {}, byId = {}, id = 0;
-document.getElementById("addr").textContent = CONFIG.address;
-document.getElementById("hours").textContent = CONFIG.hours;
-CONFIG.menu.forEach(function (g) {
-  var out = [];
-  g.items.forEach(function (it) {
-    if (it.s) it.s.forEach(function (v) { out.push({n: it.n + ", " + v[0], p: v[1]}); });
-    else out.push(it);
-  });
-  g.items = out;
-});
-var chipsEl = document.getElementById("chips");
-WHEN.forEach(function (w, i) {
-  var b = document.createElement("button"); b.textContent = w; b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
-  b.onclick = function () { when = i; Array.prototype.forEach.call(chipsEl.children, function (c, j) { c.setAttribute("aria-pressed", j === i ? "true" : "false"); }); refresh(); };
-  chipsEl.appendChild(b);
-});
-var menuEl = document.getElementById("menu");
-
-CONFIG.menu.forEach(function (g) {
-  var h = document.createElement("h2"); h.textContent = g.cat; menuEl.appendChild(h);
-  g.items.forEach(function (it) {
-    var k = "i" + (id++); byId[k] = it; qty[k] = 0;
-    var row = document.createElement("div"); row.className = "item";
-    var left = document.createElement("div");
-    var nm = document.createElement("div"); nm.className = "name"; nm.textContent = it.n; left.appendChild(nm);
-    if (it.p || it.t) { var pr = document.createElement("div"); pr.className = "price"; pr.textContent = (it.p || it.t) + " " + CONFIG.currency; left.appendChild(pr); }
-    var ctl = document.createElement("div"); ctl.className = "ctl";
-    var minus = document.createElement("button"); minus.textContent = "−"; minus.setAttribute("aria-label", "Убрать " + it.n);
-    var q = document.createElement("span"); q.className = "qty"; q.textContent = "0";
-    var plus = document.createElement("button"); plus.className = "add"; plus.textContent = "+"; plus.setAttribute("aria-label", "Добавить " + it.n);
-    minus.onclick = function () { if (qty[k] > 0) { qty[k]--; q.textContent = qty[k]; refresh(); } };
-    plus.onclick = function () { qty[k]++; q.textContent = qty[k]; refresh(); };
-    ctl.appendChild(minus); ctl.appendChild(q); ctl.appendChild(plus);
-    row.appendChild(left); row.appendChild(ctl); menuEl.appendChild(row);
-  });
-});
-
-function refresh() {
-  var lines = [], total = 0, sum = 0, priced = true;
-  Object.keys(qty).forEach(function (k) {
-    if (qty[k] > 0) {
-      total += qty[k]; lines.push("• " + byId[k].n + " × " + qty[k]);
-      if (byId[k].p) sum += byId[k].p * qty[k]; else priced = false;
-    }
-  });
-  var cnt = document.getElementById("cnt"), hint = document.getElementById("hint");
-  if (!total) { cnt.textContent = "Заказ пуст"; hint.textContent = "Нажмите «+» у позиции"; }
-  else { cnt.textContent = "Позиций: " + total; hint.textContent = priced && sum ? "Сумма: " + sum + " " + CONFIG.currency : "Цену уточнят в WhatsApp"; }
-  var nm = document.getElementById("nm").value.trim(), cm = document.getElementById("cm").value.trim();
-  var text = total
-    ? "Здравствуйте! Хочу заказать с собой:\n" + lines.join("\n") + (priced && sum ? "\nСумма: " + sum + " " + CONFIG.currency : "") + (nm ? "\nИмя: " + nm : "") + (cm ? "\nКомментарий: " + cm : "") + "\nЗаберу: " + WHEN[when].toLowerCase()
-    : "Здравствуйте! Хочу сделать заказ с собой.";
-  document.getElementById("send").href = "https://wa.me/" + CONFIG.phone + "?text=" + encodeURIComponent(text);
-}
-["nm", "cm"].forEach(function (i) { document.getElementById(i).addEventListener("input", refresh); });
-refresh();
-</script>
-</body>
-</html>
+const $=id=>document.getElementById(id), items=CONFIG.menu.flatMap(g=>g.items.map(i=>({...i,cat:g.cat,variants:i.s||[['Стандарт',i.p]]}))), basket=new Map();let cat='Все';const money=n=>n.toLocaleString('ru-RU')+' ₸';
+const pics=['photo-1510707577719-ae7c14805e3a','photo-1509042239860-f550ce710b93','photo-1572442388796-11668a67e53d','photo-1541167760496-1628856ab772','photo-1517701604599-bb29b565090c','photo-1461023058943-07fcbe16d735','photo-1517701604599-bb29b565090c','photo-1461023058943-07fcbe16d735','photo-1513558161293-cdaf765edfd0','photo-1542990253-0d0f5be5f0ed','photo-1542990253-0d0f5be5f0ed','photo-1544787219-7f47ccb76574','photo-1533134242443-d4fd215305ad','photo-1555507036-ab1f4038808a'];
+function render(){ $('filters').replaceChildren();['Все',...CONFIG.menu.map(g=>g.cat)].forEach(c=>{let b=document.createElement('button');b.textContent=c;b.className=c===cat?'active':'';b.setAttribute('aria-pressed',c===cat);b.onclick=()=>{cat=c;render()};$('filters').append(b)});$('menu').replaceChildren();items.forEach((it,i)=>{if(cat!=='Все'&&it.cat!==cat||!it.n.toLowerCase().includes($('search').value.toLowerCase().trim()))return;let el=document.createElement('article');el.className='product';el.innerHTML='<div class="photo"><img loading="lazy" alt="" src="https://images.unsplash.com/'+pics[i]+'?auto=format&fit=crop&w=600&q=75"><span class="tag">'+it.cat+'</span></div><div class="details"><h3>'+it.n+'</h3><div class="buy"><select aria-label="Размер '+it.n+'">'+it.variants.map((v,j)=>'<option value="'+j+'">'+v[0]+'</option>').join('')+'</select></div><div class="buy"><strong></strong><button aria-label="Добавить '+it.n+'">+ В заказ</button></div></div>';let s=el.querySelector('select'),p=el.querySelector('strong');const price=()=>p.textContent=money(it.variants[+s.value][1]);s.onchange=price;price();el.querySelector('button').onclick=()=>change(i,+s.value,1);$('menu').append(el)});if(!$('menu').children.length)$('menu').textContent='Ничего не найдено';}
+function change(i,j,d){let k=i+':'+j,n=(basket.get(k)||0)+d;if(n>0)basket.set(k,Math.min(n,99));else basket.delete(k);refresh()}
+function totals(){let n=0,sum=0;for(let [k,q] of basket){let [i,j]=k.split(':').map(Number);n+=q;sum+=items[i].variants[j][1]*q}return {n,sum}}
+function refresh(){let {n,sum}=totals();$('count').textContent=n?'Позиций: '+n:'Корзина пуста';$('total').textContent=money(sum);$('topcart').textContent='Корзина · '+n;$('lines').replaceChildren();for(let [k,q] of basket){let [i,j]=k.split(':').map(Number),it=items[i],v=it.variants[j],row=document.createElement('div');row.className='line';let label=document.createElement('span');label.textContent=it.n+' · '+v[0]+' · '+money(v[1]*q);row.append(label);for(let d of [-1,1]){if(d===1){let count=document.createElement('span');count.textContent=q;row.append(count)}let b=document.createElement('button');b.textContent=d===1?'+':'−';b.setAttribute('aria-label',(d===1?'Добавить ':'Убрать ')+it.n);b.onclick=()=>change(i,j,d);row.append(b)}$('lines').append(row)}if(!n)$('lines').textContent='Добавьте напиток или десерт.';$('send').disabled=!n;$('send').style.opacity=n?1:.45}
+$('search').oninput=render;for(let id of ['cart','topcart'])$(id).onclick=()=>$('drawer').showModal();$('close').onclick=()=>$('drawer').close();$('send').onclick=()=>{let {n,sum}=totals();if(!n)return;let lines=[...basket].map(([k,q])=>{let [i,j]=k.split(':').map(Number);return items[i].n+' '+items[i].variants[j][0]+' × '+q});let msg=['Здравствуйте! Заказ с собой:',...lines,'Сумма: '+money(sum),'Заберу: '+$('when').value,'Имя: '+$('nm').value,'Комментарий: '+$('cm').value].join('\n');location.href='https://wa.me/'+CONFIG.phone+'?text='+encodeURIComponent(msg)};render();refresh();
+</script></body></html>
